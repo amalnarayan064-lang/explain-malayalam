@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explain it in Malayalam — PromptWars x 7Blocks</title>
+<meta name="description" content="Paste a tough concept. Get a simple explanation in plain English and Malayalam, one everyday analogy, and 3 practice questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f5f0; --card:#ffffff; --ink:#1c2430; --muted:#5b6572;
+    --accent:#0b6e4f; --accent-dark:#095c42; --accent-soft:#e3f2ec;
+    --amber:#b7791f; --amber-soft:#fdf3d7; --line:#e3e0d8; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .mal{font-family:'Noto Sans Malayalam','Inter',system-ui,sans-serif;line-height:1.9}
+  header{background:var(--accent);color:#fff;padding:28px 20px 34px}
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px}
+  header h1{margin:0 0 6px;font-size:clamp(26px,5vw,38px);line-height:1.15;font-weight:800}
+  header p{margin:0;opacity:.92;max-width:640px}
+  .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;letter-spacing:.02em;margin-bottom:12px}
+  main{max-width:860px;margin:-18px auto 40px;padding:0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  label{font-weight:700;display:block;margin-bottom:8px}
+  textarea{width:100%;min-height:74px;resize:vertical;border:1.5px solid #cbd2d9;border-radius:10px;padding:12px 14px;font:inherit;font-size:16px}
+  textarea:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  button{cursor:pointer;border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700}
+  .primary{background:var(--accent);color:#fff}
+  .primary:hover{background:var(--accent-dark)}
+  .chip{background:#eef1f3;color:var(--ink);padding:9px 13px;font-weight:600;font-size:14px}
+  .chip:hover{background:#e2e8ea}
+  .hint{color:var(--muted);font-size:14px;margin:10px 0 0}
+  #result{margin-top:18px;display:none}
+  #result h2{margin:0 0 4px;font-size:24px}
+  .demo-note{background:var(--amber-soft);border:1px solid #f0d48a;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}
+  .section{border-top:1px solid var(--line);padding:16px 0}
+  .section:first-of-type{border-top:0}
+  .section h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+  .section p{margin:0 0 10px}
+  .analogy{background:var(--accent-soft);border-radius:10px;padding:12px 14px}
+  ol.questions{margin:0;padding-left:22px}
+  ol.questions li{margin-bottom:14px}
+  ol.questions .ans{color:var(--muted);font-size:15px}
+  .answer-btn{background:none;border:0;color:var(--accent);font-weight:700;padding:0;font-size:14px;cursor:pointer;text-decoration:underline}
+  .answer{display:none;margin-top:6px}
+  .answer.open{display:block}
+  footer{max-width:860px;margin:0 auto 32px;padding:0 18px;color:var(--muted);font-size:13px}
+  footer a{color:var(--accent)}
+  @media (max-width:560px){ .card{padding:16px} header{padding:22px 16px 28px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">PromptWars x 7Blocks &middot; Education track</span>
+    <h1>Explain it in Malayalam</h1>
+    <p>Paste a tough concept. Get a simple explanation in plain English <em>and</em> Malayalam, one everyday analogy, then exactly 3 practice questions.</p>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <label for="concept">What do you want explained?</label>
+    <textarea id="concept" placeholder="e.g. Fourier Transform"></textarea>
+    <div class="row">
+      <button class="primary" id="explainBtn" type="button">Explain it</button>
+      <button class="chip" type="button" data-topic="fourier">Fourier Transform</button>
+      <button class="chip" type="button" data-topic="modulation">Modulation</button>
+      <button class="chip" type="button" data-topic="sampling">Sampling Theorem</button>
+    </div>
+    <p class="hint">Try one of the three worked examples above, or type any concept. Fully written explanations are ready for those three; other topics get a clear structured demo template.</p>
+  </div>
+
+  <div class="card" id="result" aria-live="polite">
+    <h2 id="resultTitle"></h2>
+    <div id="demoNote"></div>
+    <div class="section">
+      <h3>Simple English</h3>
+      <div id="english"></div>
+    </div>
+    <div class="section">
+      <h3>മലയാളത്തിൽ — In Malayalam</h3>
+      <div id="malayalam" class="mal"></div>
+    </div>
+    <div class="section">
+      <h3>One everyday analogy</h3>
+      <div id="analogy" class="analogy"></div>
+    </div>
+    <div class="section">
+      <h3>Practice — 3 questions</h3>
+      <ol class="questions" id="questions"></ol>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>Built for PromptWars x 7Blocks (7Blocks with Google for Developers, via Hack2Skill) by Amal Narayan, Mar Athanasius College of Engineering, Kothamangalam. Client-side only — no account, no API key, no data leaves your browser. See <a href="README.md">README.md</a> and <a href="prompts.md">prompts.md</a> in the repo.</p>
+</footer>
+
+<script>
+const TOPICS = {
+  fourier: {
+    title: "Fourier Transform",
+    english: [
+      "The Fourier Transform takes a signal — a sound, a voltage, a picture — and breaks it into the simple sine waves it is made of. It tells you which frequencies are present and how strong each one is.",
+      "That is useful because many problems are hard to solve in the time domain (the signal as it changes over time) but easy in the frequency domain. A filter, for example, is just “keep these frequencies, remove those.”",
+      "So: time domain = what happens when. Frequency domain = what frequencies, and how much of each."
+    ],
+    malayalam: [
+      "ഫൂറിയർ ട്രാൻസ്ഫോം ഒരു സിഗ്നലിനെ — ശബ്ദമോ വോൾട്ടേജോ ചിത്രമോ — അതിൽ അടങ്ങിയിരിക്കുന്ന ലളിതമായ സൈൻ തരംഗങ്ങളായി പിരിച്ചെടുക്കുന്നു. ഏതൊക്കെ ആവൃത്തികൾ (frequencies) അതിലുണ്ട്, ഓരോന്നും എത്ര ശക്തമാണ് എന്ന് ഇത് പറഞ്ഞുതരുന്നു.",
+      "സമയത്തിന്റെ അടിസ്ഥാനത്തിൽ (time domain) നോക്കുമ്പോൾ ബുദ്ധിമുട്ടുള്ള പല പ്രശ്നങ്ങളും ആവൃത്തിയുടെ അടിസ്ഥാനത്തിൽ (frequency domain) നോക്കുമ്പോൾ എളുപ്പമാകും എന്നതാണ് ഇതിന്റെ ഉപയോഗം. ഉദാഹരണത്തിന്, ഒരു ഫിൽട്ടർ എന്നാൽ “ഈ ആവൃത്തികൾ വേണം, മറ്റുള്ളവ വേണ്ട” എന്ന് പറയുന്നത് മാത്രമാണ്.",
+      "ചുരുക്കത്തിൽ: time domain = എപ്പോൾ എന്ത് സംഭവിക്കുന്നു. Frequency domain = ഏതൊക്കെ ആവൃത്തികൾ, ഓരോന്നും എത്ര വീതം."
+    ],
+    analogy: "A music chord. One chord sounds like a single sound, but it is really several notes played together. The Fourier Transform is like listening carefully and naming each note — and how loud each one is.",
+    questions: [
+      { q: "What does the Fourier Transform of a signal tell you?", a: "Which frequencies are in the signal, and how strong each frequency is." },
+      { q: "Why do engineers use the frequency domain?", a: "Some jobs — like filtering — are much easier there: you simply keep or remove frequencies." },
+      { q: "What is the time domain?", a: "The signal as it changes over time — what happens, and when." }
+    ]
+  },
+  modulation: {
+    title: "Modulation",
+    english: [
+      "Modulation puts a low-frequency message — your voice, a song, data — onto a high-frequency carrier wave, so the message can travel far through the air.",
+      "Your voice alone cannot travel far as a radio wave: its frequency is too low, so it would need a huge antenna. A high-frequency carrier can travel far with a small antenna, so we “ride” the message on it.",
+      "At the other end, demodulation takes the message off the carrier. AM changes the carrier's height (amplitude); FM changes its frequency."
+    ],
+    malayalam: [
+      "മോഡുലേഷൻ എന്നാൽ കുറഞ്ഞ ആവൃത്തിയുള്ള ഒരു സന്ദേശത്തെ — നിങ്ങളുടെ ശബ്ദമോ പാട്ടോ ഡാറ്റയോ — ഉയർന്ന ആവൃത്തിയുള്ള ഒരു കാരിയർ തരംഗത്തിന് മുകളിൽ കയറ്റിവെക്കുന്നതാണ്. അങ്ങനെ സന്ദേശത്തിന് വായുവിലൂടെ ദൂരം സഞ്ചരിക്കാൻ കഴിയും.",
+      "നിങ്ങളുടെ ശബ്ദം മാത്രം റേഡിയോ തരംഗമായി ദൂരം പോകില്ല; അതിന്റെ ആവൃത്തി വളരെ കുറവാണ്, അതിന് വലിയ ആന്റിന വേണ്ടിവരും. ഉയർന്ന ആവൃത്തിയുള്ള കാരിയർ ചെറിയ ആന്റിന കൊണ്ട് തന്നെ ദൂരം പോകും, അതുകൊണ്ട് സന്ദേശത്തെ അതിന് മുകളിൽ “കയറ്റി” അയയ്ക്കുന്നു.",
+      "മറുവശത്ത് ഡീമോഡുലേഷൻ സന്ദേശത്തെ കാരിയറിൽ നിന്ന് തിരിച്ചെടുക്കുന്നു. AM-ൽ കാരിയറിന്റെ ഉയരം (amplitude) മാറുന്നു; FM-ൽ അതിന്റെ ആവൃത്തി (frequency) മാറുന്നു."
+    ],
+    analogy: "A radio station. Your voice cannot shout from Kochi to Delhi — but a radio station can carry it. The carrier wave is the station's broadcast; your voice is the passenger riding on it.",
+    questions: [
+      { q: "Why can't we just transmit voice directly as a radio wave?", a: "Voice is low frequency, so it would need a very large antenna and would not travel far." },
+      { q: "What does the carrier wave do in modulation?", a: "It carries the message signal over a long distance; the message rides on the carrier." },
+      { q: "What is the difference between AM and FM?", a: "In AM the message changes the carrier's amplitude; in FM it changes the carrier's frequency." }
+    ]
+  },
+  sampling: {
+    title: "Sampling Theorem / Nyquist",
+    english: [
+      "Sampling means measuring a continuous signal at regular moments — taking snapshots — instead of watching it all the time. If you take enough snapshots, you can rebuild the original signal exactly.",
+      "The Nyquist rule says: sample at least twice as fast as the highest frequency in the signal. That rate is called the Nyquist rate. Sample slower than that, and you lose information for good.",
+      "When you sample too slowly, high frequencies pretend to be low frequencies. That mistake is called aliasing — like a spinning wheel looking like it is turning backwards in a film."
+    ],
+    malayalam: [
+      "സാമ്പ്ലിങ് എന്നാൽ തുടർച്ചയായ ഒരു സിഗ്നലിനെ എപ്പോഴും നിരീക്ഷിക്കുന്നതിന് പകരം, നിശ്ചിത ഇടവേളകളിൽ അളക്കുന്നതാണ് — ഫോട്ടോ എടുക്കുന്നത് പോലെ. ആവശ്യത്തിന് ഫോട്ടോകൾ എടുത്താൽ, യഥാർത്ഥ സിഗ്നലിനെ കൃത്യമായി തിരിച്ചുണ്ടാക്കാൻ കഴിയും.",
+      "നൈക്വിസ്റ്റ് നിയമം പറയുന്നത്: സിഗ്നലിലെ ഏറ്റവും ഉയർന്ന ആവൃത്തിയുടെ ഇരട്ടിയെങ്കിലും വേഗത്തിൽ സാമ്പിൾ ചെയ്യണം എന്നാണ്. ആ വേഗത്തെയാണ് നൈക്വിസ്റ്റ് നിരക്ക് എന്ന് പറയുന്നത്. അതിലും പതുക്കെ സാമ്പിൾ ചെയ്താൽ വിവരം എന്നെന്നേക്കുമായി നഷ്ടപ്പെടും.",
+      "വളരെ പതുക്കെ സാമ്പിൾ ചെയ്താൽ ഉയർന്ന ആവൃത്തികൾ താഴ്ന്ന ആവൃത്തികളായി തെറ്റിദ്ധരിക്കപ്പെടും. അതിനെയാണ് അലിയാസിങ് (aliasing) എന്ന് പറയുന്നത് — സിനിമയിൽ വേഗത്തിൽ കറങ്ങുന്ന ചക്രം പിന്നിലേക്ക് കറങ്ങുന്നതായി തോന്നുന്നത് പോലെ."
+    ],
+    analogy: "Photos of a spinning wheel. Take photos fast enough and you see the wheel turn properly. Take them too slowly and the wheel looks like it is turning backwards — that is aliasing.",
+    questions: [
+      { q: "What is the Nyquist rate?", a: "Twice the highest frequency present in the signal — the minimum sampling rate that can rebuild it." },
+      { q: "What happens if you sample below the Nyquist rate?", a: "You lose information, and high frequencies appear as lower ones — aliasing." },
+      { q: "Why do we sample signals at all?", a: "So a continuous signal can be stored and processed digitally, as a set of numbers." }
+    ]
+  }
+};
+
+function matchTopic(text) {
+  const t = text.toLowerCase();
+  if (t.includes("fourier")) return "fourier";
+  if (t.includes("modulat")) return "modulation";
+  if (t.includes("sampl") || t.includes("nyquist") || t.includes("alias")) return "sampling";
+  return null;
+}
+
+function genericTopic(name) {
+  const display = name.trim();
+  return {
+    title: display,
+    demo: true,
+    english: [
+      display + " is a concept best understood in three steps: first, what it is in one sentence; second, why it matters; third, where you would actually meet it.",
+      "In one sentence: " + display + " is a building block that shows up again and again in this subject — the exam usually tests whether you can recognise it and use it, not just define it.",
+      "The way to learn it: say it back in your own words, give one example of it in real life, and then try the practice questions below. If you cannot do those three, re-read the explanation once more."
+    ],
+    malayalam: [
+      "ഈ ആശയം മൂന്ന് ഘട്ടങ്ങളിലായി മനസ്സിലാക്കാം: ഒന്ന്, ഇത് എന്താണ് എന്ന് ഒരു വാചകത്തിൽ; രണ്ട്, ഇത് എന്തുകൊണ്ട് പ്രധാനമാണ്; മൂന്ന്, ഇത് യഥാർത്ഥ ജീവിതത്തിൽ എവിടെയാണ് കാണുന്നത്.",
+      "ചുരുക്കത്തിൽ, ഈ വിഷയം വീണ്ടും വീണ്ടും വരുന്ന ഒരു അടിസ്ഥാന ആശയമാണ്. പരീക്ഷയിൽ സാധാരണയായി ഇതിന്റെ നിർവചനം മാത്രമല്ല, ഇത് തിരിച്ചറിയാനും ഉപയോഗിക്കാനും കഴിയുമോ എന്നാണ് പരിശോധിക്കുന്നത്.",
+      "പഠിക്കാനുള്ള വഴി: ഇത് സ്വന്തം വാക്കുകളിൽ പറയുക, യഥാർത്ഥ ജീവിതത്തിൽ നിന്ന് ഒരു ഉദാഹരണം കൊടുക്കുക, താഴെയുള്ള പരിശീലന ചോദ്യങ്ങൾ പരീക്ഷിക്കുക. ഈ മൂന്നും ചെയ്യാൻ കഴിഞ്ഞില്ലെങ്കിൽ വിശദീകരണം ഒരിക്കൽ കൂടി വായിക്കുക."
+    ],
+    analogy: "Learning a new bus route. First you learn where it starts, then where it stops, then you ride it once yourself. After one real ride, the map makes sense — reading the map alone never does.",
+    questions: [
+      { q: "In one sentence, what is " + display + "?", a: "Try answering in your own words first — a one-sentence definition in plain language is the check that you understood it." },
+      { q: "Where would you meet " + display + " in real life or in an exam?", a: "Think of one real example and one exam-style use; if you cannot name either, re-read the explanation above." },
+      { q: "What is the one thing about " + display + " you would explain to a friend?", a: "The single most important idea — if you can teach it simply, you know it." }
+    ]
+  };
+}
+
+function render(topic) {
+  document.getElementById("resultTitle").textContent = topic.title;
+  document.getElementById("demoNote").innerHTML = topic.demo
+    ? '<div class="demo-note"><strong>Demo template:</strong> this is a structured study template for a topic without a fully written Malayalam explanation yet — the three worked examples (Fourier Transform, Modulation, Sampling Theorem) have full Malayalam text. The Malayalam above is a general study guide in Malayalam, not a translation of this specific term.</div>'
+    : "";
+  document.getElementById("english").innerHTML = topic.english.map(p => "<p>" + p + "</p>").join("");
+  document.getElementById("malayalam").innerHTML = topic.malayalam.map(p => "<p>" + p + "</p>").join("");
+  document.getElementById("analogy").textContent = topic.analogy;
+  const ql = document.getElementById("questions");
+  ql.innerHTML = "";
+  topic.questions.forEach((item, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = "<div>" + item.q + '</div><button class="answer-btn" type="button">Show answer</button><div class="answer ans">' + item.a + "</div>";
+    const btn = li.querySelector(".answer-btn");
+    const ans = li.querySelector(".answer");
+    btn.addEventListener("click", () => {
+      const open = ans.classList.toggle("open");
+      btn.textContent = open ? "Hide answer" : "Show answer";
+    });
+    ql.appendChild(li);
+  });
+  document.getElementById("result").style.display = "block";
+  document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function explain() {
+  const input = document.getElementById("concept").value.trim();
+  if (!input) { document.getElementById("concept").focus(); return; }
+  const key = matchTopic(input);
+  render(key ? TOPICS[key] : genericTopic(input));
+}
+
+document.getElementById("explainBtn").addEventListener("click", explain);
+document.getElementById("concept").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) explain(); });
+document.querySelectorAll("[data-topic]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.getElementById("concept").value = TOPICS[btn.dataset.topic].title;
+    render(TOPICS[btn.dataset.topic]);
+  });
+});
+// Default view: Fourier Transform, so the demo is never empty on first load.
+render(TOPICS.fourier);
+</script>
+</body>
+</html>
