@@ -15,6 +15,7 @@ Submission day: Thu 10 Dec 2026, 8:00 AM–5:00 PM IST. Finale 5:30 PM IST.
 
 ## What it does
 
+- **Practical Learning Simulator** (the chosen Education problem statement, "Learn by experimenting, not memorizing"): an interactive Sampling Theorem simulator — sliders/number inputs for signal frequency (1–10 Hz) and sampling frequency (2–40 Hz), a live canvas showing the original sine wave, the sampled points and the rebuilt/aliased wave, the Nyquist rate shown and checked in real time, two one-click presets (correct rebuild, aliasing), and a guided predict-then-test task with feedback and hints.
 - Text box: type or paste any concept (e.g. Fourier Transform).
 - One-click worked examples: **Fourier Transform, Modulation, Sampling
   Theorem / Nyquist** — each fully written out in simple English and Malayalam,

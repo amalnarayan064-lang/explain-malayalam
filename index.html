@@ -48,6 +48,35 @@
   .answer-btn{background:none;border:0;color:var(--accent);font-weight:700;padding:0;font-size:14px;cursor:pointer;text-decoration:underline}
   .answer{display:none;margin-top:6px}
   .answer.open{display:block}
+  .sim-card{margin-top:18px}
+  .sim-card h2{margin:0 0 4px;font-size:22px}
+  .sim-sub{color:var(--muted);margin:0 0 14px}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:560px){ .controls{grid-template-columns:1fr} }
+  .control label{font-size:14px}
+  .control input[type=range]{width:100%;accent-color:var(--accent)}
+  .control .val{font-weight:800;font-size:18px}
+  .control input[type=number]{width:84px;border:1.5px solid #cbd2d9;border-radius:8px;padding:6px 8px;font:inherit;font-size:15px}
+  .readout{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  .pill{border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+  .pill.ok{background:var(--accent-soft);color:var(--accent-dark)}
+  .pill.bad{background:#fdecea;color:#9b1c1c}
+  .pill.warn{background:var(--amber-soft);color:#7a5510}
+  .pill.neutral{background:#eef1f3;color:var(--ink)}
+  #simCanvas{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;display:block;background:#fff}
+  .legend{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .legend b{color:var(--ink)}
+  .legend .swatch{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+  .predict{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .predict h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+  .opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #cbd2d9;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-weight:600}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{border-color:var(--accent);background:var(--accent-soft)}
+  .opt.wrong{border-color:#c0392b;background:#fdecea}
+  .feedback{border-radius:10px;padding:12px 14px;margin-top:10px;display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:var(--accent-soft)}
+  .feedback.bad{background:#fdecea}
   footer{max-width:860px;margin:0 auto 32px;padding:0 18px;color:var(--muted);font-size:13px}
   footer a{color:var(--accent)}
   @media (max-width:560px){ .card{padding:16px} header{padding:22px 16px 28px} }
@@ -56,9 +85,9 @@
 <body>
 <header>
   <div class="wrap">
-    <span class="badge">PromptWars x 7Blocks &middot; Education track</span>
+    <span class="badge">PromptWars x 7Blocks &middot; Education track &middot; Practical Learning Simulator</span>
     <h1>Explain it in Malayalam</h1>
-    <p>Paste a tough concept. Get a simple explanation in plain English <em>and</em> Malayalam, one everyday analogy, then exactly 3 practice questions.</p>
+    <p>Paste a tough concept. Get a simple explanation in plain English <em>and</em> Malayalam, one everyday analogy, then exactly 3 practice questions. Then try it yourself in the interactive Sampling Simulator below — change the inputs and watch what happens, live.</p>
   </div>
 </header>
 
@@ -72,7 +101,46 @@
       <button class="chip" type="button" data-topic="modulation">Modulation</button>
       <button class="chip" type="button" data-topic="sampling">Sampling Theorem</button>
     </div>
-    <p class="hint">Try one of the three worked examples above, or type any concept. Fully written explanations are ready for those three; other topics get a clear structured demo template.</p>
+    <p class="hint">Try one of the three worked examples above, or type any concept. Fully written explanations are ready for those three; other topics get a clear structured demo template. For the Sampling Theorem, scroll down to the interactive simulator and test it yourself.</p>
+  </div>
+
+  <!-- Practical Learning Simulator — Sampling Theorem (MVP: one working simulation) -->
+  <div class="card sim-card" id="simulator">
+    <h2>Try it yourself — Sampling Simulator</h2>
+    <p class="sim-sub mal">സാമ്പ്ലിങ് — പരീക്ഷിച്ച് പഠിക്കൂ, മനഃപാഠമാക്കാതെ. Move the sliders and watch the wave change in real time.</p>
+    <p><strong>Sampling Theorem / Nyquist — സാമ്പ്ലിങ്:</strong> a signal can be rebuilt exactly only if you sample faster than twice its highest frequency. That minimum rate is the <strong>Nyquist rate</strong>. Sample slower, and high frequencies pretend to be low ones — that mistake is called <strong>aliasing (അലിയാസിങ്)</strong>.</p>
+    <div class="controls">
+      <div class="control">
+        <label for="signalFreq">Signal frequency (സിഗ്നൽ ആവൃത്തി)</label>
+        <input type="range" id="signalFreq" min="1" max="10" step="0.5" value="2">
+        <div><span class="val" id="signalFreqVal">2 Hz</span> &nbsp;<input type="number" id="signalFreqNum" min="1" max="10" step="0.5" value="2" aria-label="Signal frequency in Hz"> Hz</div>
+      </div>
+      <div class="control">
+        <label for="sampleFreq">Sampling frequency (സാമ്പ്ലിങ് ആവൃത്തി)</label>
+        <input type="range" id="sampleFreq" min="2" max="40" step="1" value="20">
+        <div><span class="val" id="sampleFreqVal">20 Hz</span> &nbsp;<input type="number" id="sampleFreqNum" min="2" max="40" step="1" value="20" aria-label="Sampling frequency in Hz"> Hz</div>
+      </div>
+    </div>
+    <div class="readout">
+      <span class="pill neutral" id="nyquistPill">Nyquist rate: 4 Hz</span>
+      <span class="pill ok" id="statusPill">Rebuilt correctly — sampling is fast enough</span>
+    </div>
+    <canvas id="simCanvas" width="820" height="300" aria-label="Graph showing the original sine wave, the sampled points, and the reconstructed wave"></canvas>
+    <p class="legend"><span class="swatch" style="background:#0b6e4f"></span><b>Green:</b> original signal &nbsp; <span class="swatch" style="background:#1c2430"></span><b>Dots:</b> samples taken &nbsp; <span class="swatch" style="background:#c0392b"></span><b>Red dashed:</b> what gets rebuilt (different from the original when aliasing happens)</p>
+    <div class="row">
+      <button class="chip" type="button" id="presetGood">Try a correct example: 2 Hz signal, 20 Hz sampling</button>
+      <button class="chip" type="button" id="presetBad">Try aliasing: 5 Hz signal, 8 Hz sampling</button>
+    </div>
+
+    <div class="predict" id="predictTask">
+      <h3>Guided practice — predict first, then test</h3>
+      <p><strong>Predict:</strong> what happens when the sampling frequency drops below twice the signal frequency (below the Nyquist rate)?</p>
+      <button class="opt" type="button" data-answer="a">A. The signal is rebuilt perfectly, just as before.</button>
+      <button class="opt" type="button" data-answer="b">B. High frequencies appear as lower frequencies — aliasing. The rebuilt wave is wrong.</button>
+      <button class="opt" type="button" data-answer="c">C. The signal disappears completely.</button>
+      <div class="feedback" id="predictFeedback" aria-live="polite"></div>
+      <p class="hint">Not sure? Test it: press “Try aliasing” above, then look at the red dashed wave. It is slower than the green wave — that is aliasing.</p>
+    </div>
   </div>
 
   <div class="card" id="result" aria-live="polite">
@@ -234,6 +302,130 @@ document.querySelectorAll("[data-topic]").forEach(btn => {
     render(TOPICS[btn.dataset.topic]);
   });
 });
+/* ---- Sampling Simulator (Practical Learning Simulator MVP) ---- */
+const simCanvas = document.getElementById("simCanvas");
+const simCtx = simCanvas.getContext("2d");
+const signalSlider = document.getElementById("signalFreq");
+const sampleSlider = document.getElementById("sampleFreq");
+const signalNum = document.getElementById("signalFreqNum");
+const sampleNum = document.getElementById("sampleFreqNum");
+
+function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+function drawSim() {
+  const fSig = parseFloat(signalSlider.value);
+  const fSamp = parseFloat(sampleSlider.value);
+  const nyquist = 2 * fSig;
+  document.getElementById("signalFreqVal").textContent = fSig + " Hz";
+  document.getElementById("sampleFreqVal").textContent = fSamp + " Hz";
+  document.getElementById("nyquistPill").textContent = "Nyquist rate: " + nyquist + " Hz (2 × " + fSig + " Hz)";
+  const status = document.getElementById("statusPill");
+  if (fSamp > nyquist) {
+    status.textContent = "Rebuilt correctly — sampling is fast enough";
+    status.className = "pill ok";
+  } else if (fSamp === nyquist) {
+    status.textContent = "Exactly at the Nyquist rate — borderline, not safe in practice";
+    status.className = "pill warn";
+  } else {
+    status.textContent = "Aliasing! Sampling is too slow — the rebuilt wave is wrong";
+    status.className = "pill bad";
+  }
+
+  // Aliased frequency: the frequency the samples actually look like.
+  // f_alias = |fSig - round(fSig / fSamp) * fSamp|, folded into 0..fSamp/2.
+  let fAlias = Math.abs(fSig - Math.round(fSig / fSamp) * fSamp);
+  if (fAlias > fSamp / 2) fAlias = fSamp - fAlias;
+  const aliasing = fSamp <= nyquist && fAlias !== fSig;
+
+  const W = simCanvas.width, H = simCanvas.height, mid = H / 2, amp = 95;
+  // Show 2 seconds of signal so a 1 Hz wave still shows 2 cycles.
+  const T = 2, pad = 24;
+  const xFor = t => pad + (t / T) * (W - 2 * pad);
+  const yFor = v => mid - v * amp;
+  simCtx.clearRect(0, 0, W, H);
+  // Centre line
+  simCtx.strokeStyle = "#e3e0d8"; simCtx.lineWidth = 1;
+  simCtx.beginPath(); simCtx.moveTo(pad, mid); simCtx.lineTo(W - pad, mid); simCtx.stroke();
+  // Reconstructed / aliased wave (drawn first, underneath)
+  simCtx.strokeStyle = "#c0392b"; simCtx.lineWidth = 2.5; simCtx.setLineDash([7, 5]);
+  simCtx.beginPath();
+  for (let x = pad; x <= W - pad; x += 2) {
+    const t = ((x - pad) / (W - 2 * pad)) * T;
+    const v = Math.sin(2 * Math.PI * (aliasing ? fAlias : fSig) * t);
+    x === pad ? simCtx.moveTo(x, yFor(v)) : simCtx.lineTo(x, yFor(v));
+  }
+  simCtx.stroke(); simCtx.setLineDash([]);
+  // Original signal
+  simCtx.strokeStyle = "#0b6e4f"; simCtx.lineWidth = 2.5;
+  simCtx.beginPath();
+  for (let x = pad; x <= W - pad; x += 2) {
+    const t = ((x - pad) / (W - 2 * pad)) * T;
+    const v = Math.sin(2 * Math.PI * fSig * t);
+    x === pad ? simCtx.moveTo(x, yFor(v)) : simCtx.lineTo(x, yFor(v));
+  }
+  simCtx.stroke();
+  // Sampled points
+  simCtx.fillStyle = "#1c2430";
+  for (let n = 0; n * (1 / fSamp) <= T; n++) {
+    const t = n / fSamp;
+    simCtx.beginPath();
+    simCtx.arc(xFor(t), yFor(Math.sin(2 * Math.PI * fSig * t)), 5, 0, 2 * Math.PI);
+    simCtx.fill();
+  }
+  // Label the aliased frequency when it differs
+  if (aliasing) {
+    simCtx.fillStyle = "#9b1c1c"; simCtx.font = "bold 14px Inter, sans-serif";
+    simCtx.fillText("Aliased wave looks like " + fAlias + " Hz, not " + fSig + " Hz", pad + 6, 22);
+  }
+}
+
+function syncFromSlider() {
+  signalNum.value = signalSlider.value;
+  sampleNum.value = sampleSlider.value;
+  drawSim();
+}
+function syncFromNumber() {
+  signalSlider.value = clamp(parseFloat(signalNum.value) || 2, 1, 10);
+  sampleSlider.value = clamp(parseFloat(sampleNum.value) || 20, 2, 40);
+  signalNum.value = signalSlider.value;
+  sampleNum.value = sampleSlider.value;
+  drawSim();
+}
+signalSlider.addEventListener("input", syncFromSlider);
+sampleSlider.addEventListener("input", syncFromSlider);
+signalNum.addEventListener("change", syncFromNumber);
+sampleNum.addEventListener("change", syncFromNumber);
+document.getElementById("presetGood").addEventListener("click", () => {
+  signalSlider.value = 2; sampleSlider.value = 20; syncFromSlider();
+  document.getElementById("simulator").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.getElementById("presetBad").addEventListener("click", () => {
+  signalSlider.value = 5; sampleSlider.value = 8; syncFromSlider();
+  document.getElementById("simulator").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+/* Predict-then-test: correct answer is B (aliasing). */
+document.querySelectorAll("#predictTask .opt").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const fb = document.getElementById("predictFeedback");
+    document.querySelectorAll("#predictTask .opt").forEach(b => b.classList.remove("correct", "wrong"));
+    if (btn.dataset.answer === "b") {
+      btn.classList.add("correct");
+      fb.className = "feedback show good";
+      fb.innerHTML = "<strong>Correct!</strong> Below the Nyquist rate, high frequencies appear as lower ones — aliasing. Now test it: press “Try aliasing” above and watch the red dashed wave become slower than the green wave.";
+    } else {
+      btn.classList.add("wrong");
+      fb.className = "feedback show bad";
+      if (btn.dataset.answer === "a") {
+        fb.innerHTML = "<strong>Not quite — hint:</strong> the Nyquist rule says sampling must be faster than twice the signal frequency. Below that, information is lost for good. Test it: set the signal to 5 Hz and sampling to 8 Hz, and compare the red dashed wave with the green wave.";
+      } else {
+        fb.innerHTML = "<strong>Not quite — hint:</strong> the signal does not vanish; it is rebuilt wrongly, as a slower wave. That mistake is called aliasing. Test it: set the signal to 5 Hz and sampling to 8 Hz, and compare the red dashed wave with the green wave.";
+      }
+    }
+  });
+});
+drawSim();
+
 // Default view: Fourier Transform, so the demo is never empty on first load.
 render(TOPICS.fourier);
 </script>

@@ -39,7 +39,11 @@ Malayalam (how to break a concept into three steps, how to test yourself),
 not a claimed translation of that specific term. No fake Malayalam
 translation is invented for unknown terms.
 
-## 4. Prompts NOT used
+## 4. The simulator (added 10 Dec 2026 for the chosen statement)
+
+Chosen Education problem statement: **Practical Learning Simulator** — "Learn by experimenting, not memorizing." The Sampling Theorem is the single working simulation (MVP): sliders for signal and sampling frequency, live canvas (original wave + sampled points + rebuilt/aliased wave), Nyquist rate shown live, predict-then-test question with feedback. No prompt was run against an LLM for the simulator — the wave maths (sine, sampling, aliased frequency) is plain JavaScript in `index.html`.
+
+## 5. Prompts NOT used
 
 - No prompt was sent to an LLM API at runtime — the demo is client-side only.
 - No prompt asked for exam answers, leaked questions, or a full textbook chapter.
